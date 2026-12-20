@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Verb 3 Forms Battle Arena</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(135deg,#101747,#29246b 55%,#542b77);font-family:system-ui,"Noto Sans Thai",sans-serif;color:#f8fafc;min-height:100vh;padding:16px}
+.app{max-width:1120px;margin:auto}.top{text-align:center;padding:18px}.top h1{font-size:clamp(27px,5vw,44px);margin:5px}.top p{color:#c7d2fe;margin:0}.tag{display:inline-block;background:#fbbf2430;color:#fde68a;border:1px solid #fbbf2466;border-radius:99px;padding:5px 13px;font-size:12px;font-weight:800}
+.card{background:#fff;color:#172554;border-radius:22px;padding:22px;box-shadow:0 18px 50px #0004;margin:12px 0}.hidden{display:none!important}.row{display:flex;gap:12px;flex-wrap:wrap}.row>*{flex:1;min-width:180px}
+input{width:100%;padding:13px;border:2px solid #c7d2fe;border-radius:12px;font:inherit;margin:6px 0 12px}button{font:inherit;font-weight:800;border:0;border-radius:12px;padding:12px 18px;cursor:pointer;background:#4f46e5;color:#fff}button:hover{filter:brightness(1.08)}button:disabled{opacity:.4;cursor:not-allowed}.secondary{background:#e2e8f0;color:#1e293b}.danger{background:#dc2626}.gold{background:#f59e0b;color:#422006}.muted{color:#64748b;font-size:14px}.error{color:#b91c1c;font-weight:700;min-height:22px}.roomcode{font-size:30px;letter-spacing:5px;font-weight:950;color:#4338ca;background:#eef2ff;border-radius:14px;padding:8px 15px;display:inline-block}
+.players{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:9px;margin-top:12px}.player{border:1px solid #e2e8f0;border-radius:13px;padding:10px;background:#f8fafc}.player.me{border:2px solid #6366f1;background:#eef2ff}.player.dead{opacity:.45;filter:grayscale(1)}.hp{height:8px;background:#e2e8f0;border-radius:9px;overflow:hidden;margin-top:6px}.hp span{display:block;height:100%;background:#22c55e}.arena{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(250px,1fr);gap:14px}.question{background:#eef2ff;border-radius:18px;padding:20px;text-align:center}.question h2{font-size:clamp(21px,4vw,30px);color:#1e1b4b}.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:15px}.choices button{background:#fff;color:#312e81;border:2px solid #c7d2fe;font-size:19px}.choices button:disabled{opacity:.55}.choices button.selected{background:#dcfce7;border-color:#16a34a}.targetlist{display:grid;gap:8px}.target{width:100%;text-align:left;background:#f1f5f9;color:#1e293b;border:2px solid transparent}.target.chosen{border-color:#f59e0b;background:#fef3c7}.target:disabled{opacity:.45}.board{background:#f8fafc;border-radius:16px;padding:14px;color:#172554}.board h3{margin:0 0 10px}.rank{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #e2e8f0;gap:8px;font-size:14px}.rank:last-child{border:0}.toast{min-height:26px;font-weight:800;margin-top:12px}.good{color:#15803d}.bad{color:#b91c1c}.status{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.chip{background:#eef2ff;color:#3730a3;padding:7px 11px;border-radius:10px;font-weight:800}.footer{text-align:center;color:#a5b4fc;font-size:12px;padding:15px}
+@media(max-width:760px){.arena{grid-template-columns:1fr}.card{padding:16px}.choices{gap:7px}.choices button{padding:12px 6px}}
+</style></head><body><div class="app">
+<div class="top"><span class="tag">MULTIPLAYER • BATTLE ROYALE • UP TO 40 PLAYERS</span><h1>⚔️ VERB 3 FORMS BATTLE ARENA</h1><p>ตอบให้ไว เลือกเป้าหมาย โจมตีคู่แข่ง และเป็นผู้รอดชีวิตคนสุดท้าย!</p></div>
+<section id="lobby" class="card">
+<h2>🎮 เข้าสู่สนามแข่งขัน</h2><div class="row"><div><label>ชื่อนักเรียน</label><input id="name" maxlength="18" placeholder="ใส่ชื่อผู้เล่น"></div></div>
+<div class="row"><div><button id="create">✨ สร้างห้องใหม่</button></div><div><label>รหัสห้อง</label><input id="code" maxlength="6" placeholder="เช่น A1B2C3"></div><div style="align-self:end"><button class="secondary" id="join">เข้าร่วมห้อง</button></div></div>
+<p class="muted">รองรับ 2–40 คนต่อห้อง • เจ้าของห้องเป็นผู้เริ่มเกม • ทุกคนต้องเปิดเว็บไซต์นี้จากอุปกรณ์ของตนเอง</p><div id="lobbyError" class="error"></div>
+</section>
+<section id="waiting" class="card hidden">
+<div class="row"><div><h2>🏟️ ห้องแข่งขัน</h2><p class="muted">แชร์รหัสนี้ให้เพื่อน ๆ เพื่อเข้าร่วม</p><div class="roomcode" id="roomCode">------</div></div><div><h3>ผู้เล่น <span id="count">0</span>/40</h3><p class="muted">ต้องมีอย่างน้อย 2 คนจึงเริ่มเกมได้</p><button id="start" disabled>เริ่ม Battle Royale 🚀</button></div></div>
+<div id="waitPlayers" class="players"></div><div id="waitError" class="error"></div>
+</section>
+<section id="game" class="card hidden">
+<div class="status"><span class="chip" id="round">รอบ 1/10</span><span class="chip" id="alive">❤️ ผู้รอดชีวิต 0</span><span class="chip" id="timer">⏱ 18 วินาที</span></div>
+<div class="arena"><div>
+<div class="question"><div style="font-weight:900;color:#6366f1">⚡ BATTLE QUESTION</div><h2 id="prompt">Question</h2><p class="muted">ตอบถูกเพื่อรับคะแนนและโจมตีผู้เล่นที่เลือก</p><div class="choices" id="choices"></div><div id="feedback" class="toast"></div></div>
+<div style="margin-top:14px"><h3 style="margin:5px 0">🎯 เลือกเป้าหมายโจมตี</h3><p class="muted">เลือกคู่แข่งก่อนตอบคำถาม (โจมตีได้เมื่อคำตอบถูกเท่านั้น)</p><div class="targetlist" id="targets"></div></div>
+</div><aside><div class="board"><h3>🏆 LIVE LEADERBOARD</h3><div id="leaderboard"></div></div><div class="board" style="margin-top:12px"><h3>👥 สถานะผู้เล่น</h3><div id="players"></div></div></aside></div>
+</section>
+<section id="finished" class="card hidden" style="text-align:center"><div style="font-size:65px">🏆</div><h2>ARENA CHAMPION</h2><h1 id="winner"></h1><p id="winnerInfo"></p><div class="board" style="text-align:left;max-width:650px;margin:15px auto"><h3>🏅 ผลการแข่งขัน</h3><div id="finalBoard"></div></div><button onclick="location.reload()">กลับหน้าหลัก</button></section>
+<div class="footer">Verb 3 Forms Battle Arena • ห้องแข่งขันจะอยู่จนกว่าผู้เล่นทั้งหมดออกจากห้อง</div>
+</div>
+<script src="/socket.io/socket.io.js"></script><script>
+const socket=io();let me=null,room=null,chosenTarget=null,currentQuestion=null,answered=false,clock=null;
+const $=id=>document.getElementById(id);
+function show(id){["lobby","waiting","game","finished"].forEach(x=>$(x).classList.toggle("hidden",x!==id))}
+function name(){return $("name").value.trim()||"Player"}
+function err(id,msg){$(id).textContent=msg||""}
+function emitAck(event,data,callback){socket.emit(event,data,callback)}
+$("create").onclick=()=>{err("lobbyError","");emitAck("room:create",{name:name()},r=>{if(!r.ok)return err("lobbyError",r.error);me=socket.id;room=r.room;show("waiting");$("roomCode").textContent=room.code;})};
+$("join").onclick=()=>{err("lobbyError","");emitAck("room:join",{name:name(),code:$("code").value},r=>{if(!r.ok)return err("lobbyError",r.error);me=socket.id;room=r.room;show("waiting");$("roomCode").textContent=room.code;})};
+$("start").onclick=()=>emitAck("game:start",{},r=>{if(!r.ok)err("waitError",r.error)});
+function renderPlayers(list,targetId){
+ const host=$(targetId);host.innerHTML="";
+ list.forEach(p=>{const d=document.createElement("div");d.className="player"+(p.id===me?" me":"")+(p.alive?"":" dead");
+ d.innerHTML=`<b>${p.host?"👑 ":""}${escapeHtml(p.name)} ${p.id===me?"(คุณ)":""}</b><div style="font-size:12px;color:#64748b">${p.alive?"❤️ "+p.hp+" HP":"☠️ Eliminated"} • ⭐ ${p.score}</div><div class="hp"><span style="width:${p.hp}%"></span></div>`;host.appendChild(d);});
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function renderBoard(list,id){$(id).innerHTML=list.slice(0,40).map(p=>`<div class="rank"><span>${p.rank<=3?["🥇","🥈","🥉"][p.rank-1]:"#"+p.rank} ${escapeHtml(p.name)} ${p.alive?"":"☠️"}</span><b>${p.score} pts</b></div>`).join("")}
+function renderTargets(list){$("targets").innerHTML="";list.filter(p=>p.id!==me&&p.alive).forEach(p=>{const b=document.createElement("button");b.className="target"+(chosenTarget===p.id?" chosen":"");b.textContent=`🎯 ${p.name} • ${p.hp} HP`;b.onclick=()=>{chosenTarget=p.id;renderTargets(list)};$("targets").appendChild(b)});if(![...$("targets").children].length)$("targets").innerHTML='<span class="muted">ไม่มีเป้าหมายที่สามารถโจมตีได้</span>'}
+socket.on("room:update",r=>{room=r;if(r.status==="waiting"){show("waiting");$("roomCode").textContent=r.code;$("count").textContent=r.players.length;$("start").disabled=!(r.players.length>=2&&r.hostId===me);$("start").style.display=r.hostId===me?"inline-block":"none";renderPlayers(r.players,"waitPlayers")}
+ if(r.status==="playing"){show("game");$("round").textContent=`รอบ ${r.round}/${r.total}`;$("alive").textContent=`❤️ ผู้รอดชีวิต ${r.players.filter(p=>p.alive).length}`;renderPlayers(r.players,"players");renderBoard([...r.players].sort((a,b)=>Number(b.alive)-Number(a.alive)||b.score-a.score).map((p,i)=>({...p,rank:i+1})),"leaderboard");renderTargets(r.players);
+ if(r.question&&(!currentQuestion||currentQuestion.id!==r.question.id)){currentQuestion=r.question;answered=false;chosenTarget=null;renderQuestion(r.question)}
+ }});
+function renderQuestion(q){$("prompt").textContent=q.prompt;$("feedback").textContent="เลือกเป้าหมาย แล้วตอบคำถาม";$("feedback").className="toast";$("choices").innerHTML="";q.choices.forEach(c=>{const b=document.createElement("button");b.textContent=c.toUpperCase();b.onclick=()=>submit(c,b);$("choices").appendChild(b)});startClock()}
+function startClock(){clearInterval(clock);let left=18;$("timer").textContent="⏱ "+left+" วินาที";clock=setInterval(()=>{left--;$("timer").textContent="⏱ "+Math.max(0,left)+" วินาที";if(left<=0)clearInterval(clock)},1000)}
+function submit(answer,button){if(answered||!currentQuestion)return;answered=true;[...$("choices").children].forEach(b=>b.disabled=true);emitAck("answer:submit",{questionId:currentQuestion.id,answer,targetId:chosenTarget},r=>{if(!r.ok){$("feedback").textContent=r.error;return} $("feedback").className="toast "+(r.correct?"good":"bad");$("feedback").textContent=r.correct?`⚡ ถูกต้อง! +คะแนน ${r.damage?`โจมตี ${r.targetName} -${r.damage} HP`:""}`:`❌ ยังไม่ถูกต้อง • เฉลย ${r.answer} • ${r.explain}`;});}
+socket.on("question:result",r=>{$("feedback").className="toast";$("feedback").textContent=`📘 เฉลย: ${r.answer} — ${r.explain}`});
+socket.on("battle:event",e=>{if(e.correct&&e.target)$("feedback").textContent=`💥 ${e.attacker} โจมตี ${e.target} ${e.damage} HP!`});
+socket.on("game:over",r=>{clearInterval(clock);show("finished");$("winner").textContent=r.winner?r.winner.name:"ไม่มีผู้ชนะ";$("winnerInfo").textContent=r.winner?`คะแนน ${r.winner.score} • ${r.reason}`:r.reason;renderBoard(r.leaderboard,"finalBoard")});
+socket.on("connect",()=>{me=socket.id});
+socket.on("disconnect",()=>{if(!$("lobby").classList.contains("hidden"))return;alert("การเชื่อมต่อขาดหาย กรุณาโหลดหน้าเว็บใหม่และเข้าห้องอีกครั้ง")});
+</script></body></html>

@@ -1,0 +1,15 @@
+{
+  "name": "verb-3-forms-battle-arena",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Real-time multiplayer Verb 3 Forms Battle Royale for 2-40 players",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "socket.io": "^4.8.1"
+  }
+}
